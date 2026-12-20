@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="JARVIS personal AI assistant prototype">
+<link rel="manifest" href="manifest.webmanifest">
+<title>J.A.R.V.I.S. — Personal Assistant</title>
+<style>
+:root{--bg:#050b14;--panel:#0b1725;--line:#173b55;--cyan:#52d9ff;--blue:#248bff;--muted:#8aa6b9;--white:#e9f7ff;--green:#5fffc1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#102b43 0%,var(--bg) 58%);color:var(--white);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,42px);border-bottom:1px solid #17364b;background:#06101dcc;position:sticky;top:0;backdrop-filter:blur(12px);z-index:2}
+.brand{letter-spacing:.22em;font-weight:800;color:var(--cyan);font-size:17px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.3em;font-weight:500}
+.status{font-size:11px;color:var(--green);letter-spacing:.12em}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 12px var(--green)}
+main{max-width:1100px;margin:auto;padding:24px 16px 48px}.top{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.panel{background:linear-gradient(145deg,#0c1b2bdf,#071321f2);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 40px #0005}
+h1{font-size:clamp(25px,5vw,42px);letter-spacing:.08em;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+.orb-wrap{display:grid;place-items:center;min-height:255px;position:relative;overflow:hidden}
+.orb{width:166px;height:166px;border-radius:50%;border:1px solid #5adfff99;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#174b70 0%,#0a1a2b 52%,#07111d 70%);box-shadow:0 0 25px #26bfff55,inset 0 0 30px #2bcaff44;animation:pulse 4s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;border:1px solid #4edcff77;border-radius:50%;inset:-15px;animation:spin 12s linear infinite}
+.orb:after{inset:-28px;border-style:dashed;animation-direction:reverse;animation-duration:22s}
+.orb span{font-size:25px;font-weight:800;letter-spacing:.16em;color:#b9f3ff;text-shadow:0 0 16px var(--cyan)}
+@keyframes pulse{50%{box-shadow:0 0 48px #26bfff99,inset 0 0 45px #2bcaff77;transform:scale(1.025)}}@keyframes spin{to{transform:rotate(360deg)}}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}.metric{background:#071421;border:1px solid #15364e;border-radius:12px;padding:10px}.metric b{display:block;color:var(--cyan);font-size:17px}.metric span{font-size:10px;color:var(--muted);letter-spacing:.08em}
+.clock{font-size:30px;font-weight:700;letter-spacing:.08em;color:var(--cyan)}.date{color:var(--muted);font-size:12px}
+.section-title{font-size:12px;letter-spacing:.18em;color:var(--cyan);margin:0 0 12px}
+.chat{height:250px;overflow:auto;background:#050d17;border:1px solid #16374f;border-radius:12px;padding:12px;margin-bottom:12px}
+.msg{margin:0 0 12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}.msg b{display:block;font-size:10px;letter-spacing:.14em;color:var(--cyan);margin-bottom:3px}.msg.user{margin-left:auto;text-align:right}.msg.user b{color:var(--green)}
+.controls{display:flex;gap:8px}.controls input{min-width:0;flex:1}.controls input,button{border-radius:10px;border:1px solid #23506b;background:#071522;color:var(--white);padding:12px;font:inherit}button{cursor:pointer;transition:.2s}button:hover{border-color:var(--cyan);box-shadow:0 0 15px #22bfff33}button.primary{background:linear-gradient(100deg,#0878b7,#1452a2);border:0;font-weight:700}.mic{width:48px;font-size:19px}.mic.listening{background:#7d1835;border-color:#ff6288;box-shadow:0 0 18px #ff628866}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.command-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chip{border:1px solid #1b4059;border-radius:10px;padding:9px;color:#c3d9e8;font-size:12px;background:#071421}
+.taskrow{display:flex;gap:8px;margin:12px 0}.taskrow input{flex:1;min-width:0}.tasks{padding:0;margin:0;list-style:none}.tasks li{padding:9px 0;border-bottom:1px solid #163044;display:flex;gap:8px;align-items:center}.tasks li span{flex:1}.tasks li.done span{text-decoration:line-through;color:#718b9c}
+.note{font-size:11px;color:var(--muted);margin-top:14px}.footer{text-align:center;color:#5f7f94;font-size:10px;letter-spacing:.12em;margin-top:26px}
+@media(max-width:760px){.top,.lower{grid-template-columns:1fr}.orb-wrap{min-height:220px}.metrics{margin-bottom:4px}.chat{height:220px}}
+</style>
+</head>
+<body>
+<header><div class="brand">J.A.R.V.I.S.<small>PERSONAL ASSISTANT SYSTEM · V1.0</small></div><div class="status" id="systemStatus">SYSTEM ONLINE</div></header>
+<main>
+<div class="top">
+<section class="panel">
+<h1>Good day.</h1><p class="sub">Your personal assistant is standing by.</p>
+<div class="orb-wrap"><div class="orb"><span>J.A.R.V.I.S.</span></div></div>
+<div class="metrics"><div class="metric"><b id="micState">READY</b><span>VOICE INPUT</span></div><div class="metric"><b>V1.0</b><span>CORE SYSTEM</span></div><div class="metric"><b id="taskCount">0</b><span>OPEN TASKS</span></div></div>
+</section>
+<section class="panel">
+<p class="section-title">LOCAL TIME</p><div class="clock" id="clock">--:--:--</div><div class="date" id="date"></div>
+<div style="height:22px"></div><p class="section-title">COMMAND CONSOLE</p>
+<div class="chat" id="chat" aria-live="polite"><div class="msg"><b>JARVIS</b>Good day. JARVIS core is online. Type a command or use the microphone.</div></div>
+<div class="controls"><input id="command" autocomplete="off" placeholder="Type a command..." aria-label="Command"><button class="primary" id="send">SEND</button><button class="mic" id="mic" title="Start voice input" aria-label="Start voice input">🎙</button></div>
+<p class="note" id="voiceNote">Voice recognition availability depends on your browser and internet connection.</p>
+</section>
+</div>
+<div class="lower">
+<section class="panel"><p class="section-title">AVAILABLE COMMANDS</p><div class="command-list">
+<div class="chip">“What time is it?”</div><div class="chip">“What is today's date?”</div><div class="chip">“Tell me a joke”</div><div class="chip">“Help”</div><div class="chip">“Add task buy groceries”</div><div class="chip">“Show my tasks”</div><div class="chip">“Clear conversation”</div><div class="chip">“Go to sleep”</div>
+</div><p class="note">V1 uses local command handling. It is not yet connected to a generative AI service or your phone/PC controls.</p></section>
+<section class="panel"><p class="section-title">PERSONAL TASKS</p><div class="taskrow"><input id="taskInput" placeholder="Add a task..." aria-label="New task"><button id="addTask">ADD</button></div><ul class="tasks" id="tasks"></ul><p class="note">Tasks are saved in this browser on this device only in V1.</p></section>
+</div>
+<div class="footer">JARVIS V1.0 · BUILT FOR ANDROID + WINDOWS · LOCAL PROTOTYPE</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat');
+function say(text, speak=true){addMessage('JARVIS',text);if(speak && 'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=.92;speechSynthesis.speak(u)}}
+function addMessage(who,text){const d=document.createElement('div');d.className='msg '+(who==='YOU'?'user':'');const b=document.createElement('b');b.textContent=who;const s=document.createElement('span');s.textContent=text;d.append(b,s);chat.append(d);chat.scrollTop=chat.scrollHeight}
+function updateClock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour12:false});$('date').textContent=d.toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+setInterval(updateClock,1000);updateClock();
+let tasks=JSON.parse(localStorage.getItem('jarvis_tasks')||'[]');
+function renderTasks(){ $('tasks').replaceChildren();tasks.forEach((t,i)=>{const li=document.createElement('li');li.className=t.done?'done':'';const c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.onchange=()=>{tasks[i].done=c.checked;saveTasks()};const s=document.createElement('span');s.textContent=t.text;const x=document.createElement('button');x.textContent='×';x.title='Delete task';x.onclick=()=>{tasks.splice(i,1);saveTasks()};li.append(c,s,x);$('tasks').append(li)});$('taskCount').textContent=tasks.filter(t=>!t.done).length}
+function saveTasks(){localStorage.setItem('jarvis_tasks',JSON.stringify(tasks));renderTasks()}
+function addTask(text){text=text.trim();if(!text)return;tasks.push({text,done:false});saveTasks();say('Task added: '+text)}
+$('addTask').onclick=()=>{addTask($('taskInput').value);$('taskInput').value=''};
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});
+function respond(raw){const q=raw.trim();if(!q)return;addMessage('YOU',q);$('command').value='';const l=q.toLowerCase();
+if(/\b(help|what can you do|commands)\b/.test(l)){say('I can tell you the time and date, add and show tasks, tell a joke, and clear this conversation. More AI abilities are planned for the next version.');}
+else if(/\b(time|clock)\b/.test(l)){say('The current time is '+new Date().toLocaleTimeString());}
+else if(/\b(date|day|today)\b/.test(l)){say('Today is '+new Date().toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'}));}
+else if(l.startsWith('add task ')){addTask(q.slice(9));}
+else if(l.startsWith('remember ')){addTask(q.slice(9));}
+else if(/\b(show|list|my)\b/.test(l)&&/\b(tasks|task list)\b/.test(l)){const open=tasks.filter(t=>!t.done);say(open.length?'Your open tasks are: '+open.map((t,i)=>(i+1)+'. '+t.text).join('. '):'You have no open tasks.');}
+else if(/\b(joke|make me laugh)\b/.test(l)){say('Why did the computer go to the doctor? It had a virus.');}
+else if(/\b(clear conversation|clear chat)\b/.test(l)){chat.replaceChildren();say('Conversation cleared. How can I help?',false);}
+else if(/\b(go to sleep|shutdown assistant|stand by)\b/.test(l)){say('Entering standby. You can return whenever you need me.');$('systemStatus').textContent='STANDBY MODE';}
+else if(/\bhello\b|\bhi jarvis\b|\bhey jarvis\b/.test(l)){say('Hello. I am online and ready to assist.');}
+else{say('I have not learned that command yet. Say “help” to hear what I can do in Version 1.');}}
+$('send').onclick=()=>respond($('command').value);
+$('command').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+renderTasks();
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){const recognition=new SpeechRecognition();recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{$('mic').classList.add('listening');$('micState').textContent='LISTENING';$('voiceNote').textContent='Listening… speak now.'};recognition.onend=()=>{$('mic').classList.remove('listening');$('micState').textContent='READY';$('voiceNote').textContent='Tap the microphone and speak a command.'};recognition.onerror=e=>{$('voiceNote').textContent='Voice input error: '+e.error+'. You can type commands instead.'};recognition.onresult=e=>respond(e.results[0][0].transcript);$('mic').onclick=()=>{try{recognition.start()}catch(e){$('voiceNote').textContent='Voice input is already active.'}};$('voiceNote').textContent='Voice input is available. Tap the microphone and speak.';}
+else{$('mic').disabled=true;$('micState').textContent='N/A';$('voiceNote').textContent='This browser does not support speech recognition. Type commands instead.';}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
